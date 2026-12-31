@@ -1,8 +1,8 @@
 # Native compilation is independent of the Idriç fragment shader build.
 # The shared ICK stage owns C compilation. The NDK assembles and links.
 ABI ?= arm64-v8a
-ifeq ($(filter $(ABI),arm64-v8a x86_64),)
-$(error Select arm64-v8a for the C67 or x86_64 for the emulator)
+ifeq ($(filter $(ABI),armeabi-v7a arm64-v8a x86_64),)
+$(error Select armeabi-v7a for the A1, arm64-v8a for the C67 or x86_64 for the emulator)
 endif
 FORTIFY_SOURCE ?= 2
 include .ai-ci-ick/ick-android/Makefile
@@ -41,7 +41,7 @@ $(OUT)/%.o: $(OUT)/%.s
 	"$(NDK_CC)" $(TARGET_FLAGS) -fPIC -c "$<" -o "$@"
 
 $(LIB): $(OUT)/app.o $(OUT)/glue.o
-	"$(NDK_CC)" -shared -Wl,--no-undefined,--gc-sections,-soname,libhopf.so \
+	"$(NDK_CC)" $(TARGET_FLAGS) -shared -Wl,--no-undefined,--gc-sections,-soname,libhopf.so \
 	  -Wl,-z,max-page-size=16384,-z,common-page-size=16384 \
 	  $^ -lGLESv3 -lEGL -landroid -llog -lm -o "$@.unstripped"
 	"$(NDK_BIN)/llvm-strip" --strip-all -o "$@" "$@.unstripped"
@@ -60,7 +60,7 @@ apk: native AndroidManifest.xml res/drawable/hopf.xml build/assets/hopf.frag
 	test -s build/assets/hopf.frag
 	test "$$(find build/assets -mindepth 1 -print)" = build/assets/hopf.frag
 	ANDROID_PACKAGE_ID=org.isomorphisms.hopf.link ANDROID_EXPECTED_LABEL="Hopf Link" \
-	  ANDROID_VERSION_CODE=1 ANDROID_VERSION_NAME=1-test \
+	  ANDROID_VERSION_CODE=2 ANDROID_VERSION_NAME=2-test \
 	  ANDROID_MIN_SDK=26 ANDROID_TARGET_SDK=34 ANDROID_REQUIRE_NO_DEX=1 \
 	  ANDROID_KEYSTORE="$(CURDIR)/signing/wegert/_/build/app/wegert-debug.keystore" \
 	  ANDROID_KEYSTORE_TYPE=PKCS12 ANDROID_KEY_ALIAS=wegert-debug \
