@@ -3,6 +3,10 @@ on:
   push:
     branches: [main, 'hopf/**']
   pull_request:
+# Push and PR test the same source commit. Keep a single build per head.
+concurrency:
+  group: hopf-android-${{ github.event.pull_request.head.repo.full_name || github.repository }}-${{ github.event.pull_request.head.sha || github.sha }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -13,7 +17,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        abi: [arm64-v8a, x86_64]
+        include:
+          - abi: armeabi-v7a
+            phone: A1
+          - abi: arm64-v8a
+            phone: C67
+          - abi: x86_64
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
@@ -91,25 +100,29 @@ jobs:
             build/${{ matrix.abi }}/native.txt
           if-no-files-found: error
       - name: Prepare the standalone phone download and receipt
-        if: matrix.abi == 'arm64-v8a'
+        if: matrix.phone
+        env:
+          SOURCE: build/${{ matrix.abi }}/Hopf-${{ matrix.abi }}
+          DEST: build/Hopf-Fibers-${{ matrix.phone }}
         run: |
-          cp build/arm64-v8a/Hopf-arm64-v8a.apk build/Hopf-Link-C67.apk
-          cp build/arm64-v8a/Hopf-arm64-v8a.receipt.tsv build/Hopf-Link-C67.tsv
-          cmp build/arm64-v8a/Hopf-arm64-v8a.apk build/Hopf-Link-C67.apk
-          cat build/Hopf-Link-C67.tsv
+          cp "$SOURCE.apk" "$DEST.apk"
+          cp "$SOURCE.receipt.tsv" "$DEST.tsv"
+          cmp "$SOURCE.apk" "$DEST.apk"
+          cmp "$SOURCE.receipt.tsv" "$DEST.tsv"
+          cat "$DEST.tsv"
       - name: Upload the installable APK without a ZIP wrapper
-        if: matrix.abi == 'arm64-v8a'
+        if: matrix.phone
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           archive: false
-          path: build/Hopf-Link-C67.apk
+          path: build/Hopf-Fibers-${{ matrix.phone }}.apk
           if-no-files-found: error
       - name: Upload the matching plain text receipt
-        if: matrix.abi == 'arm64-v8a'
+        if: matrix.phone
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           archive: false
-          path: build/Hopf-Link-C67.tsv
+          path: build/Hopf-Fibers-${{ matrix.phone }}.tsv
           if-no-files-found: error
       - name: Give this runner access to its disposable emulator
         if: matrix.abi == 'x86_64'

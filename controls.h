@@ -19,9 +19,9 @@ static const float palette[PAINTS][4] = {
     [DARK]     = {.035f,.064f,.103f,1}
 };
 typedef struct {
-    pixel pixels[10000];
+    pixel pixels[16000];
     unsigned used, batches;
-    struct { enum paint color; section range; } batch[24];
+    struct { enum paint color; section range; } batch[32];
     bool full;
 } overlay;
 
@@ -73,9 +73,17 @@ static void label(overlay *o, enum paint color, const char *text,
     }
 }
 
-static void button(overlay *o, box area, int unit, const char *text, bool active) {
-    rectangle(o,active ? SELECTED : PANEL,area);
-    label(o,active ? DARK : INK,text,area.x+area.width/2,area.y+area.height/2,unit,.5f);
+static void button(overlay *o, box area, int unit, const char *text, enum paint fill) {
+    rectangle(o,fill,area);
+    label(o,fill==PANEL ? INK : DARK,text,area.x+area.width/2,area.y+area.height/2,unit,.5f);
+}
+
+static void film_button(overlay *o, box area, int unit, const char *name, enum paint fill) {
+    rectangle(o,fill,area);
+    enum paint ink = fill==PANEL ? INK : DARK;
+    float x = area.x+area.width/2;
+    label(o,ink,name,x,area.y+.31f × area.height,unit,.5f);
+    label(o,ink,"film",x,area.y+.69f × area.height,unit,.5f);
 }
 
 static void build_controls(overlay *o, layout l, view state) {
@@ -85,20 +93,42 @@ static void build_controls(overlay *o, layout l, view state) {
     float rail = l.trace.y+l.trace.height/2;
     float bead = pad+l.trace.width × state.degrees/360.f;
     float line = fmaxf(2,l.small);
-    label(o,INK,"Hopf link",pad,2.1f × pad,l.large,0);
-    label(o,MUTED,"Drag to turn the rings",pad,3.7f × pad,l.small,0);
-    label(o,AMBER,state.film ? where_is_bead(state.degrees) : "Orange ring",
-          pad,l.trace.y-1.5f × pad,l.small,0);
-    char angle[24];
+    label(o,INK,"Hopf link",pad,2 × pad,l.large,0);
+    if (state.scene==FIBERS) {
+        char count[20];
+        snprintf(count,sizeof(count),"%d rings",state.rings);
+        button(o,l.count,l.small,count,PANEL);
+    }
+    const char *names[] = {"Linked","Unlinked","Fibers"};
+    for (int i=0;i<scene_count;++i)
+        button(o,l.tab[i],l.small,names[i],state.scene==(enum scene)i ? SELECTED : PANEL);
+    float caption = l.tab[0].y+l.tab[0].height+pad;
+    label(o,MUTED,"Drag to turn",pad,caption,l.small,0);
+    int crossings = inside_disk(on_circle(orange_ring(state.scene),pi)) ?
+                    (state.scene==FIBERS ? state.rings-1 : 1) : 0;
+    char total[24];
+    snprintf(total,sizeof(total),"%d piercing%s",crossings,crossings==1 ? "" : "s");
+    label(o,SELECTED,total,right,caption,l.small,1);
+    char location[40], angle[24];
+    if (state.degrees%180==0) {
+        point p = on_circle(orange_ring(state.scene),state.degrees × pi/180);
+        snprintf(location,sizeof(location),"%s  x=%.1f",inside_disk(p) ?
+                 "Inside rim" : "Outside rim",(double)p.x);
+    } else {
+        snprintf(location,sizeof(location),"%s",state.degrees<180 ?
+                 "Above blue plane" : "Below blue plane");
+    }
+    label(o,AMBER,location,pad,l.trace.y-1.75f × pad,l.small,0);
     snprintf(angle,sizeof(angle),"%d deg",state.degrees);
-    label(o,INK,angle,right,l.trace.y-1.5f × pad,l.small,1);
-    label(o,MUTED,"Slide to move the bead",pad,l.trace.y-.20f × pad,l.small,0);
+    label(o,INK,angle,right,l.trace.y-1.75f × pad,l.small,1);
+    label(o,MUTED,"Slide to trace orange",pad,l.trace.y-.32f × pad,l.small,0);
     rectangle(o,TRACK,(box){pad,rail-line/2,l.trace.width,line});
     rectangle(o,AMBER,(box){pad,rail-line/2,bead-pad,line});
-    dot(o,AMBER,l.width/2.f,rail,line);
+    for (int i=0;i<=2;++i) dot(o,AMBER,pad+l.trace.width × i/2,rail,1.7f × line);
     dot(o,INK,bead,rail,4.5f × line);
     dot(o,DARK,bead,rail,2.3f × line);
-    button(o,l.film,l.small,state.film?"Film on":"Film off",state.film);
-    button(o,l.reset,l.small,"Reset",false);
+    film_button(o,l.blue,l.small,"Blue",state.films & BLUE_FILM ? SELECTED : PANEL);
+    film_button(o,l.orange,l.small,"Orange",state.films & ORANGE_FILM ? AMBER : PANEL);
+    button(o,l.reset,l.small,"Reset",PANEL);
 }
 #endif

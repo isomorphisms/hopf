@@ -15,6 +15,6 @@ build/host/check: check.c $(HEADERS) host.mk
 	mkdir -p $(@D)
 	"$(ICK_CC)" $(COMMON) $< -lm -o $@
 
-build/host/preview: preview.c $(HEADERS) render.h host.mk
+build/host/preview: preview.c $(HEADERS) render.h benchmark.h host.mk
 	mkdir -p $(@D)
 	"$(ICK_CC)" $(COMMON) $< -lm -lEGL -lGLESv2 -o $@

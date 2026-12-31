@@ -5,8 +5,8 @@ import Shader.Source
 -- Soft light from the upper left. The narrower white reflection follows
 -- the half-vector between that light and the orthographic camera.
 %noinline
-light_tube : ShaderFloatTuple 3 → ShaderFloatTuple 4 → ShaderFloatTuple 4
-light_tube normal tint =
+light_tube : ShaderFloatTuple 3 → ShaderFloatTuple 3 → ShaderFloatTuple 4 → ShaderFloatTuple 4
+light_tube normal point tint =
   let key = vec3 (0.0 - 0.42) 0.64 0.64
       halfway = vec3 (0.0 - 0.232) 0.353 0.906
       diffuse = maxF 0.0 (component_product_sum normal key)
@@ -14,7 +14,8 @@ light_tube normal tint =
       highlight = 0.57 × powF reflection 34.0
       grazing = 1.0 - clampF (absF (z normal)) 0.0 1.0
       edge = 0.19 × grazing × grazing
-      light = 0.55 + 0.56 × diffuse + 0.08 × y normal
+      depth = clampF (0.86 + 0.14 × z point) 0.68 1.0
+      light = depth × (0.55 + 0.56 × diffuse + 0.08 × y normal)
    in vec4 (x tint × light + highlight + 0.58 × edge)
            (y tint × light + highlight + 0.84 × edge)
            (z tint × light + highlight + edge)
@@ -32,7 +33,7 @@ light_film normal point tint =
       red = 0.66 + 0.32 × cosF phase
       green = 0.75 + 0.23 × cosF (phase + 2.094395)
       blue = 0.86 + 0.14 × cosF (phase + 4.188790)
-      iridescence = 0.60 + 0.25 × reflection
+      iridescence = 0.45 + 0.25 × reflection
       opacity = minF 1.0 (w tint × (0.92 + 0.62 × reflection))
    in vec4 (mixF (x tint) red iridescence)
            (mixF (y tint) green iridescence)
@@ -46,7 +47,7 @@ shade_link surface_normal point tint material =
   if material > 1.5 then tint else
     let normal = normalize_components_unchecked surface_normal
      in if material > 0.5 then light_film normal point tint
-                          else light_tube normal tint
+                          else light_tube normal point tint
 
 main : IO ()
 main = pure ()
