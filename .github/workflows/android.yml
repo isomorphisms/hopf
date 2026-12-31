@@ -90,6 +90,27 @@ jobs:
             build/${{ matrix.abi }}/*.receipt.tsv
             build/${{ matrix.abi }}/native.txt
           if-no-files-found: error
+      - name: Prepare the standalone phone download and receipt
+        if: matrix.abi == 'arm64-v8a'
+        run: |
+          cp build/arm64-v8a/Hopf-arm64-v8a.apk build/Hopf-Link-C67.apk
+          cp build/arm64-v8a/Hopf-arm64-v8a.receipt.tsv build/Hopf-Link-C67.tsv
+          cmp build/arm64-v8a/Hopf-arm64-v8a.apk build/Hopf-Link-C67.apk
+          cat build/Hopf-Link-C67.tsv
+      - name: Upload the installable APK without a ZIP wrapper
+        if: matrix.abi == 'arm64-v8a'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          archive: false
+          path: build/Hopf-Link-C67.apk
+          if-no-files-found: error
+      - name: Upload the matching plain text receipt
+        if: matrix.abi == 'arm64-v8a'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          archive: false
+          path: build/Hopf-Link-C67.tsv
+          if-no-files-found: error
       - name: Give this runner access to its disposable emulator
         if: matrix.abi == 'x86_64'
         run: sudo chown "$(id -u)" /dev/kvm
