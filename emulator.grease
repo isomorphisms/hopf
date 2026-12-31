@@ -35,7 +35,7 @@ var rail_y = $(expr "$height" - 236)
 
 adb -s emulator-5554 shell input swipe 280 710 420 810 460
 snapshot turned
-grep -F 'gesture=1 degrees=180 films=1' "$out/native.log"
+grep -F 'gesture=1 degrees=180 films=1 scene=0 rings=2' "$out/native.log"
 adb -s emulator-5554 shell input tap 165 "$button_y"
 snapshot bare
 grep -F 'gesture=3 degrees=180 films=0' "$out/native.log"
@@ -54,7 +54,7 @@ snapshot outside
 grep -F 'gesture=2 degrees=0 films=1' "$out/native.log"
 adb -s emulator-5554 shell input tap 360 180
 snapshot unlinked
-grep -F 'gesture=7 degrees=0 films=1 scene=1' "$out/native.log"
+grep -F 'gesture=7 degrees=0 films=1 scene=1 rings=2' "$out/native.log"
 adb -s emulator-5554 shell input tap 575 180
 adb -s emulator-5554 shell input tap 360 "$button_y"
 adb -s emulator-5554 shell input tap 360 "$rail_y"

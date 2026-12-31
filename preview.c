@@ -120,9 +120,15 @@ int main(int argc, char **argv) {
         p.x -= focus_x(state.scene);
         int x = (int)(width/2+scale × (rotation[0] × p.x+rotation[2] × p.z));
         int y = (int)(height-panel.middle+scale × (rotation[3] × p.x+rotation[5] × p.z));
-        assert(rgba[y][x][0] > 120 && rgba[y][x][0] > 2 × rgba[y][x][2]);
+        printf("Arc %d  bare %u %u %u  film %u %u %u\n",i,
+               rgba[y][x][0],rgba[y][x][1],rgba[y][x][2],
+               saved[y][x][0],saved[y][x][1],saved[y][x][2]);
+        /* Identify the tube by hue. Its far side is deliberately dimmer. */
+        assert(rgba[y][x][0]>2 × rgba[y][x][2] &&
+               rgba[y][x][0]>rgba[y][x][1] && rgba[y][x][1]>rgba[y][x][2]);
         bool unchanged = memcmp(saved[y][x],rgba[y][x],3)==0;
         assert(unchanged == (p.z>0));
+        if (p.z<0) assert(saved[y][x][2]>rgba[y][x][2]+30);
     }
     state.films ← BLUE_FILM;
     finger_down(&state,&hand,panel,panel.trace.x,panel.trace.y+5);
