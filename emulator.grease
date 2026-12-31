@@ -22,6 +22,7 @@ proc snapshot(name) {
     adb -s emulator-5554 logcat -d -v raw -s Hopf:I | tr -d '\r' > "$out/native.log"
     adb -s emulator-5554 exec-out screencap -p > "$out/$name.png"
     test -s "$out/$name.png"
+    sha256sum "$out/$name.png"
 }
 snapshot opening
 cat "$out/native.log"
@@ -52,4 +53,3 @@ adb -s emulator-5554 shell input swipe 360 "$rail_y" 34 "$rail_y" 450
 snapshot outside
 grep -F 'gesture=2 degrees=0 film=1' "$out/native.log"
 if grep -F 'failed' "$out/native.log" { exit 1 }
-sha256sum "$out"/*.png
