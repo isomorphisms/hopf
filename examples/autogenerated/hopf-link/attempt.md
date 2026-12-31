@@ -42,10 +42,16 @@ build/exec/idris2-glsles --cg glsles --directive float-width=f32 --directive flo
 
 ## Result and evidence
 
-The job must emit hopf.frag, hopf.ir and hopf.source-interface and validate
-the fragment with glslangValidator. A shader build alone cannot establish
-selection, drawing, Android installation or C67 hardware behaviour.
-There is no fallback shader in this build.
+[The initial build](https://github.com/isomorphisms/hopf/actions/runs/52868828277)
+compiled source with SHA-256
+`9d5b1bf148845aaea6ba44b939d2e43d582b5429c40bbca6d62b4e097291f557`.
+It produced the IR and interface, and glslangValidator accepted the emitted
+fragment with SHA-256
+`b7e65d46ce2ce4b5f295aa23f19a9c400ae7105709d1d5bf56f6ab2c54d8dcf8`.
+The offscreen test loaded those bytes in Mesa llvmpipe. Removing the film
+changed 53,739 pixels within the scene region. The front arc retained its
+color while the rear arc changed. Reset reproduced every pixel. These are
+host results. There is no fallback fragment in this build.
 
 ## Language work exposed
 
