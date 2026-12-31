@@ -1,0 +1,10 @@
+/.ai-ci-ick/
+/.android-ndk/
+/.rough/
+/.packaging-tools/
+/.shader/
+/.idric-compiler-api/
+/.ick-*/
+/signing/
+/build/
+/*.ppm

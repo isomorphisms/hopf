@@ -1,0 +1,55 @@
+#!/usr/bin/env grease
+set -eu -o pipefail
+# Only the disposable Android 14 runner started by this job.
+var apk = 'build/x86_64/Hopf-x86_64.apk'
+var out = 'build/screens'
+var package = 'org.isomorphisms.hopf'
+var component = 'org.isomorphisms.hopf/android.app.NativeActivity'
+mkdir -p "$out"
+adb -s emulator-5554 shell getprop ro.product.cpu.abi | tr -d '\r' | grep -Fx x86_64
+adb -s emulator-5554 shell getprop ro.build.version.sdk | tr -d '\r' | grep -Fx 34
+adb -s emulator-5554 shell wm size 720x1600
+adb -s emulator-5554 shell wm density 320
+adb -s emulator-5554 install "$apk"
+var installed = $(adb -s emulator-5554 shell pm path "$package" | tr -d '\r' | sed 's/^package://')
+adb -s emulator-5554 pull "$installed" build/received.apk
+cmp "$apk" build/received.apk
+adb -s emulator-5554 logcat -c
+adb -s emulator-5554 shell am start -W -n "$component"
+sleep 3
+proc snapshot(name) {
+    sleep 1
+    adb -s emulator-5554 logcat -d -v raw -s Hopf:I | tr -d '\r' > "$out/native.log"
+    adb -s emulator-5554 exec-out screencap -p > "$out/$name.png"
+    test -s "$out/$name.png"
+}
+snapshot opening
+cat "$out/native.log"
+grep -F 'selected assets/hopf.frag' "$out/native.log"
+grep -E '^vendor=.+ renderer=.+' "$out/native.log"
+var height = $(sed -n 's/^presented 720x//p' "$out/native.log" | tail -1)
+test -n "$height"
+var button_y = $(expr "$height" - 100)
+var rail_y = $(expr "$height" - 236)
+
+adb -s emulator-5554 shell input swipe 280 710 420 810 460
+snapshot turned
+grep -F 'gesture=1 degrees=180 film=1' "$out/native.log"
+adb -s emulator-5554 shell input tap 165 "$button_y"
+snapshot bare
+grep -F 'gesture=3 degrees=180 film=0' "$out/native.log"
+adb -s emulator-5554 shell input keyevent KEYCODE_HOME
+sleep 2
+adb -s emulator-5554 shell am start -W -n "$component"
+snapshot resumed
+adb -s emulator-5554 shell input tap 165 "$button_y"
+snapshot restored
+grep -F 'gesture=3 degrees=180 film=1' "$out/native.log"
+adb -s emulator-5554 shell input tap 555 "$button_y"
+snapshot reset
+grep -F 'gesture=4 degrees=180 film=1' "$out/native.log"
+adb -s emulator-5554 shell input swipe 360 "$rail_y" 34 "$rail_y" 450
+snapshot outside
+grep -F 'gesture=2 degrees=0 film=1' "$out/native.log"
+if grep -F 'failed' "$out/native.log" { exit 1 }
+sha256sum "$out"/*.png
