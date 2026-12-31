@@ -58,8 +58,8 @@ with the generated fragment. It checks both sides of the film and requires
 a pixel-identical reset. [emulator.grease](emulator.grease) exercises the
 installed x86-64 app on Android 14.
 
-The C67 target is **arm64-v8a**. The APK uses the stable public Wegert
-development certificate and package `org.isomorphisms.hopf`. Anyone can sign
+The C67 target is **arm64-v8a**. The Hopf Link package is separate from the older Hopf APK. It uses the stable public Wegert
+development certificate and package `org.isomorphisms.hopf.link`. Anyone can sign
 with this public test key. Use only builds whose source and digest you trust.
 
 For a physical check, rotate the rings, hide the film, leave and return,

@@ -59,7 +59,7 @@ native: $(LIB)
 apk: native AndroidManifest.xml res/drawable/hopf.xml build/assets/hopf.frag
 	test -s build/assets/hopf.frag
 	test "$$(find build/assets -mindepth 1 -print)" = build/assets/hopf.frag
-	ANDROID_PACKAGE_ID=org.isomorphisms.hopf ANDROID_EXPECTED_LABEL=Hopf \
+	ANDROID_PACKAGE_ID=org.isomorphisms.hopf.link ANDROID_EXPECTED_LABEL="Hopf Link" \
 	  ANDROID_VERSION_CODE=1 ANDROID_VERSION_NAME=1-test \
 	  ANDROID_MIN_SDK=26 ANDROID_TARGET_SDK=34 ANDROID_REQUIRE_NO_DEX=1 \
 	  ANDROID_KEYSTORE="$(CURDIR)/signing/wegert/_/build/app/wegert-debug.keystore" \
