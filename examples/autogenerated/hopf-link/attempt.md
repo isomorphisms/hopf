@@ -60,3 +60,15 @@ would let a checked vertex export write clip position and two interpolated
 triples. Link this fragment to the generated vertex stage and check that
 a quarter turn moves the highlight and keeps the puncture in the disk.
 A mismatched varying width should fail before linking.
+
+## Depth cue for the projected family
+
+In a dense bundle the far arcs meet near arcs of similar colour. Pass the
+existing camera-space position triple to the solid lighting function.
+The new function takes two triples and a quadruple and returns a quadruple,
+without effects. Positive camera z is near. Scale diffuse light by a bounded
+monotone factor in [0.68,1.0] over the visible depth range. Leave specular
+highlights, the bead's alpha and the flat UI alone. Keep more of each film's
+own tint so the two overlapping sheets remain distinguishable. The existing
+Idriç export and GLSL ES interface suffice. Check with the same compiler
+command, depth and reset tests above, then time completed draws on Mesa.

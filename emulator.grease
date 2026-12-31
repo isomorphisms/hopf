@@ -35,21 +35,34 @@ var rail_y = $(expr "$height" - 236)
 
 adb -s emulator-5554 shell input swipe 280 710 420 810 460
 snapshot turned
-grep -F 'gesture=1 degrees=180 film=1' "$out/native.log"
+grep -F 'gesture=1 degrees=180 films=1' "$out/native.log"
 adb -s emulator-5554 shell input tap 165 "$button_y"
 snapshot bare
-grep -F 'gesture=3 degrees=180 film=0' "$out/native.log"
+grep -F 'gesture=3 degrees=180 films=0' "$out/native.log"
 adb -s emulator-5554 shell input keyevent KEYCODE_HOME
 sleep 2
 adb -s emulator-5554 shell am start -W -n "$component"
 snapshot resumed
 adb -s emulator-5554 shell input tap 165 "$button_y"
 snapshot restored
-grep -F 'gesture=3 degrees=180 film=1' "$out/native.log"
+grep -F 'gesture=3 degrees=180 films=1' "$out/native.log"
 adb -s emulator-5554 shell input tap 555 "$button_y"
 snapshot reset
-grep -F 'gesture=4 degrees=180 film=1' "$out/native.log"
+grep -F 'gesture=4 degrees=180 films=1' "$out/native.log"
 adb -s emulator-5554 shell input swipe 360 "$rail_y" 34 "$rail_y" 450
 snapshot outside
-grep -F 'gesture=2 degrees=0 film=1' "$out/native.log"
+grep -F 'gesture=2 degrees=0 films=1' "$out/native.log"
+adb -s emulator-5554 shell input tap 360 180
+snapshot unlinked
+grep -F 'gesture=7 degrees=0 films=1 scene=1' "$out/native.log"
+adb -s emulator-5554 shell input tap 575 180
+adb -s emulator-5554 shell input tap 360 "$button_y"
+adb -s emulator-5554 shell input tap 360 "$rail_y"
+snapshot fibers
+grep -F 'gesture=2 degrees=180 films=3 scene=2 rings=7' "$out/native.log"
+adb -s emulator-5554 shell input tap 575 72
+adb -s emulator-5554 shell input swipe 330 760 580 510 900
+snapshot thirteen
+grep -F 'gesture=1 degrees=180 films=3 scene=2 rings=13' "$out/native.log"
+grep -F 'drag_frames=' "$out/native.log"
 if grep -F 'failed' "$out/native.log" { exit 1 }

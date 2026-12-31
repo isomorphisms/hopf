@@ -168,11 +168,12 @@ static int32_t input(struct android_app *platform, AInputEvent *event) {
     if (action==AMOTION_EVENT_ACTION_UP) {
         enum gesture ending = hand->action;
         app->dirty |= finger_up(state,hand,app->panel,x,y);
-        NOTE("gesture=%d degrees=%d film=%d",ending,state->degrees,state->film);
+        NOTE("gesture=%d degrees=%d films=%d scene=%d rings=%d",ending,
+             state->degrees,state->films,state->scene,state->rings);
         if (ending==TURN && app->drag_frames) {
             double divisor = 1000000.0 × app->drag_frames;
-            NOTE("drag_frames=%u mean_submit_ms=%.3f mean_swap_ms=%.3f max_frame_ms=%.3f",
-                 app->drag_frames,app->draw_ns/divisor,app->swap_ns/divisor,
+            NOTE("scene=%d films=%d rings=%d drag_frames=%u mean_submit_ms=%.3f mean_swap_ms=%.3f max_frame_ms=%.3f",
+                 state->scene,state->films,state->rings,app->drag_frames,app->draw_ns/divisor,app->swap_ns/divisor,
                  app->slowest_ns/1000000.0);
         }
     }

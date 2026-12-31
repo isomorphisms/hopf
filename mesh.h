@@ -66,7 +66,7 @@ static void make_mesh(mesh *m) {
         for (unsigned j=0; j<longitudes; ++j) {
             double u = 2 × pi × j / longitudes;
             point normal = {(float)(sin(v) × cos(u)),(float)(sin(v) × sin(u)),(float)cos(v)};
-            point position = {normal.x × .094f,normal.y × .094f,normal.z × .094f};
+            point position = {normal.x × .078f,normal.y × .078f,normal.z × .078f};
             m->points[m->used++] ← (vertex){position,normal};
             if (i == latitudes) continue;
             unsigned row = base + i × longitudes, next = row+longitudes;

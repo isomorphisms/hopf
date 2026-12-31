@@ -1,34 +1,50 @@
 # Hopf
 
-Drag the rings. The white bead starts where the orange ring pierces a
-soap film stretched across the blue ring. Move the slider to follow the
-bead. At either end it comes back through the plane **outside** the blue
-rim. Only the middle of the slider counts as a crossing of the film.
+Drag to rotate. Compare **Linked** with **Unlinked** without changing
+the camera. Slide the white bead around the orange circle. At 0°, 180°
+and 360° the bead meets the blue plane and the readout gives its x
+coordinate. The two endpoints are the same point. One circuit meets
+the plane twice.
 
-Tap **Film on** to see the bare rings. **Reset** restores the opening angle,
-the film and the bead. Dragging works in both directions. The camera can
-go underneath the disk, so "above" and "below" always refer to the two
-sides of the film in the original orientation.
+| View | Orange center | x at 180° | x at 0° | Crossings inside the blue rim |
+|---|---|---|---|---|
+| Linked | (1, 0, 0) | 0.5 | 1.5 | 1 |
+| Unlinked | (2, 0, 0) | 1.5 | 2.5 | 0 |
 
-## Where these two circles come from
+The blue ring is (cos t, sin t, 0). The orange ring is
+(c + 0.5 cos s, 0, 0.5 sin s). The test uses the centerlines. “Above”
+and “below” refer to the sign of z even if you turn the picture over.
+Toggle **Blue film** and **Orange film** separately. The count always
+refers to the blue disk, including when hidden.
 
-A point in ℂ² is a pair of complex numbers. Write them as
-(a + ib, c + id). The two coordinate lines are particularly easy to
-picture. On one, the second number is zero. On the other, the first is
-zero. Each line contributes a circle of points at distance one from the
-origin. These are two fibers of the Hopf map.
+## Fibers
 
-Project from the point (1, 0, 1, 0)/√2 of the unit three-sphere.
-With the picture scaled so each circle has radius one, the coordinates are
+In **Fibers**, tap the ring count to cycle through 7, 13, 2 and 4 rings.
+The blue ring stays put in mathematical space. The camera backs out to
+fit the bundle. Each other ring passes through that disk once.
+**Reset** restores the opening scene.
 
-    ((c − a)/2, b/√2, d/√2) / (1 − (a + c)/√2).
+Use complex coordinates on the unit three-sphere. The blue fiber is
+(exp(it), 0). For each equally spaced longitude λ choose the circle
 
-The blue circle lies in the xy plane at center (−1/√2, 0, 0). The orange
-circle lies in the xz plane at center (1/√2, 0, 0). Where the orange circle
-meets z = 0, its distances from the center of the film are √2 − 1 and
-√2 + 1. The film has radius one. One crossing is inside and one is outside.
-The tubes have thickness for visibility. The calculation uses their
-centerlines. The changing colors on the disk illustrate thin film effects.
+    (x + iy, z + iw) = (b exp i(t + λ + π/2), a exp it)
+    a = 3/5, b = 4/5.
+
+Both coordinates turn together. Their ratio stays fixed, so each circle
+is the unit part of one complex line. Project from (0, 0, 0, −1) by
+dividing (x, y, z) by 1 + w. The denominator is at least 0.4 on this
+family. The pole fiber, which would become a line, is outside the selection.
+
+For uniform spacing along the projected circle use
+
+    u = (cos λ, sin λ, 0)
+    v = (−b sin λ, b cos λ, a)
+    p(θ) = (a/b) u + (u cos θ + v sin θ)/b.
+
+To recover the projection, set cos θ = (−sin t − a)/(1 + a sin t) and
+sin θ = b cos t/(1 + a sin t). The slider reads θ, the angle on the
+projected circle. At λ = 0 the two plane crossings have x = −0.5 and 2.
+This construction is independent of the two test fixtures.
 
 ## Implementation
 
@@ -36,8 +52,11 @@ centerlines. The changing colors on the disk illustrate thin film effects.
   iridescence, transparency and flat colors. The
   [Idriç shader backend](https://github.com/fuego-ironworks/idris-shader-backend/tree/1bc5159d79101b522d8fcc5cb883bfeb837cec6f)
   emits the only fragment shader. [The vertex shader](render.h) rotates
-  indexed meshes. The opaque tubes and bead write depth first. The film
-  tests depth and blends once without writing depth.
+  indexed meshes. The opaque tubes and bead write depth first. Each film
+  tests depth and blends without writing depth. Both selected planes contain
+  the x axis. Split the blue fan along that axis, draw its far half, then
+  orange, then the near half. A camera reversal swaps the order. Solid
+  shading fades with distance. Film colours illustrate interference.
 - [rough.framebuffer](https://github.com/isomorphisms/rough.framebuffer/blob/02b85394d94ba7bf70198f502cae9421a89b0368/src/rotation.h)
   turns finger motion into a quaternion. The [5×7 glyphs](glyphs.h) come
   from [Young tableaux](https://github.com/isomorphismes/young-tableaux/blob/20e075021b743909bc5c28764f787bae20381bc4/app/render/raster.c).
@@ -58,7 +77,8 @@ with the generated fragment. It checks both sides of the film and requires
 a pixel-identical reset. [emulator.grease](emulator.grease) exercises the
 installed x86-64 app on Android 14.
 
-The C67 target is **arm64-v8a**. The Hopf Link package is separate from the older Hopf APK. It uses the stable public Wegert
+The A1 target is **armeabi-v7a** and the C67 target is **arm64-v8a**.
+The APKs use version 2-test (code 2) and the stable public Wegert
 development certificate and package `org.isomorphisms.hopf.link`. Anyone can sign
 with this public test key. Use only builds whose source and digest you trust.
 
@@ -67,3 +87,10 @@ then reset and slide the bead to the end. The Android log tag `Hopf` records
 the reported GL vendor and renderer, surface size, sample count, and time
 spent submitting draws and waiting for swaps during a drag. These are
 host-side intervals. They exclude input latency and do not isolate GPU time.
+
+[benchmark.h](benchmark.h) times a full rotation gesture path at 720 × 1600.
+For each configuration it discards 12 warm-up frames and measures 120 more
+between draw submission start and glFinish on the offscreen context.
+The workflow saves benchmark.tsv alongside the frames. This includes CPU and
+driver work and excludes swapping, readback and event delivery. The Android
+test records separate submit and swap timings for actual input gestures.

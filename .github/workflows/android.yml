@@ -3,6 +3,10 @@ on:
   push:
     branches: [main, 'hopf/**']
   pull_request:
+# Push and PR test the same source commit. Keep a single build per head.
+concurrency:
+  group: hopf-android-${{ github.event.pull_request.head.repo.full_name || github.repository }}-${{ github.event.pull_request.head.sha || github.sha }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
